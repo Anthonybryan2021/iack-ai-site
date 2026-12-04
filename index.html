@@ -491,86 +491,82 @@ metrics_passed = 3, metrics_failed = 1  &rarr;  state: Review</code></pre>
     <section id="mathematical-model">
       <h2>Mathematical Model</h2>
       <p>
-        The IACK mathematical model explains how structured assessment inputs are converted into interpretable security outputs.
-        At the center of this process is <code>compute_iack_metrics</code>, which transforms evidence-backed values into a repeatable
-        set of framework results designed for validation, comparison, and research-oriented interpretation.
-      </p>
-      <p>
-        In practical terms, the model begins with assessment inputs that describe the observed security condition of a target environment.
-        Those inputs are evaluated through framework logic tied to the IACK pillars: integrity, authenticity, confidentiality, and key management.
-        The purpose of the model is not only to generate a score, but to preserve traceability between observed conditions, scoring assumptions,
-        and final interpretation.
+        The IACK model turns an assessment input into a small set of scores and states. The scoring is implemented in
+        <code>score_assessment</code> (<code>iack.metrics.model</code>), and the Cockpit export that adds pillar status and the
+        run state is produced by <code>scripts/generate-metrics.py</code>. The model does not measure a system by itself: it
+        aggregates assessed values and their evidence in a fixed, documented way, so that two assessments can be compared fairly.
       </p>
       <div class="grid">
         <div class="card">
-          <h3>Core variables</h3>
-          <p>Inputs should represent measurable security conditions, control observations, or validated assessment responses that can be traced back to evidence.</p>
+          <h3>Inputs</h3>
+          <p>For each metric: a score, a weight and a pass threshold, all between 0 and 1, plus the list of evidence that supports the score.</p>
         </div>
         <div class="card">
-          <h3>Transformation logic</h3>
-          <p>The model applies structured rules, weights, or scoring logic to convert raw inputs into normalized framework outputs.</p>
+          <h3>Transformation</h3>
+          <p>A weighted sum gives the overall score; each metric is compared with its threshold; the amount of evidence sets its confidence.</p>
         </div>
         <div class="card">
           <h3>Interpretation</h3>
-          <p>Outputs should be readable as meaningful security states, not just abstract numbers, so that the framework supports both operations and study.</p>
+          <p>Scores are shown from 0 to 100, each pillar gets a status band, and the run gets a state: Passed, Review or Action Required.</p>
         </div>
         <div class="card">
           <h3>Repeatability</h3>
-          <p>The same validated inputs should produce consistent outputs, making the model suitable for comparison, auditing, and reproducible analysis.</p>
+          <p>Scoring has no randomness and no dependence on time, so the same input always gives the same result. Changes to the formulas are logged in <code>formula-changelog.json</code>.</p>
         </div>
       </div>
-      <p>
-        A useful way to think about the model is as a documented path:
-        <code>assessment-input.json -&gt; compute_iack_metrics -&gt; current-metrics.json -&gt; cockpit interpretation</code>.
-        This path matters because it preserves a clear connection between what was assessed, how it was processed, and what was finally reported.
-      </p>
-      <ul>
-        <li>Define each input variable in terms of evidence, source, and expected value meaning.</li>
-        <li>Document scoring assumptions, including weighting, normalization, thresholds, and interpretation boundaries.</li>
-        <li>Explain how validation affects confidence in the resulting metric outputs.</li>
-        <li>Clarify which outputs are descriptive, which are comparative, and which are decision-support signals.</li>
-      </ul>
-      <p>
-        Over time, this section can grow into the formal reference for IACK equations, threshold definitions, and scoring revisions.
-        That makes the mathematical layer not just a technical implementation detail, but an academic record of how the framework reasons about security conditions.
-      </p>
+      <h3>Definitions</h3>
+      <p>For an assessment with metrics <em>i</em> = 1 &hellip; <em>n</em>, each with score <em>s&#7522;</em>, weight <em>w&#7522;</em>, threshold <em>t&#7522;</em> and evidence count <em>e&#7522;</em>:</p>
+      <pre><code>Inputs        s&#7522;, w&#7522;, t&#7522; &isin; [0, 1]      &Sigma; w&#7522; = 1      e&#7522; &ge; 1
+
+Overall       S = &Sigma; w&#7522; &middot; s&#7522;                   (0 to 1)
+IACK score    round(100 &middot; S)                  (0 to 100, shown in the Cockpit)
+
+Pass          p&#7522; = 1 if s&#7522; &ge; t&#7522;, otherwise 0
+Findings      F = n &minus; &Sigma; p&#7522;                    (metrics below threshold)
+
+Confidence    c&#7522; = high    if e&#7522; &ge; 3
+                   medium  if e&#7522; = 2
+                   low     if e&#7522; = 1
+
+Pillar status good    if score &ge; 85
+              watch   if 70 &le; score &lt; 85
+              action  if score &lt; 70
+
+Run state     Passed           if F = 0                  (run confidence: high)
+              Review           if F &le; 2 and score &ge; 70  (run confidence: medium)
+              Action Required  otherwise                 (run confidence: medium)</code></pre>
       <h3>Scoring example</h3>
       <p>
-        The example below shows how a pillar score can be expressed as a weighted interpretation of validated inputs.
-        It is a documentation example intended to illustrate the logic path from observed condition to final score.
+        The assessment in <code>assets/data/assessment-input.json</code> has one metric per pillar, each with weight 0.25 and threshold 0.70:
       </p>
-      <pre><code>IACK Example: Interpreting a framework run from current-metrics.json
+      <pre><code>Pillar           s&#7522;     e&#7522;   Passed  Confidence  Score  Status
+Integrity        0.78   3    yes     high        78     watch
+Authenticity     0.84   2    yes     medium      84     watch
+Confidentiality  0.81   3    yes     high        81     watch
+Key Management   0.85   3    yes     high        85     good
 
-overallScore = 81
-validationStatus = "Passed"
-confidence = 0.91
-openFindings = 5
-pillars.integrity = 78
-
-Illustrative interpretation path:
-1. overallScore reflects the combined framework result for the assessed run.
-2. validationStatus = "Passed" indicates the run met the expected validation condition.
-3. confidence = 0.91 indicates strong trust in the output quality for interpretation.
-4. openFindings = 5 shows unresolved review items still requiring analyst attention.
-5. pillars.integrity = 78 shows the integrity-specific result inside the broader IACK assessment.
-
-Interpretation labels:
-- 80+ can be documented as a strong current framework posture.
-- A passed validation state increases trust in the score interpretation.
-- Open findings prevent the score from being treated as final perfection.
-- Pillar-level values help analysts identify which domain needs closer review.</code></pre>
-      <h3>Variable definitions</h3>
-      <ul>
-        <li><code>overallScore</code>: the combined framework result for the current assessed run.</li>
-        <li><code>validationStatus</code>: the documented validation outcome attached to the current metric state.</li>
-        <li><code>confidence</code>: the degree of trust assigned to the current interpreted output.</li>
-        <li><code>openFindings</code>: the number of unresolved issues still requiring analyst review.</li>
-        <li><code>pillars.integrity</code>: the integrity-specific pillar result inside the broader IACK model.</li>
-      </ul>
+S = 0.25 &times; (0.78 + 0.84 + 0.81 + 0.85) = 0.82   &rarr;  IACK score 82
+F = 0                                           &rarr;  Passed, confidence high</code></pre>
       <p>
-        These variables make the model easier to read as a formal system because each output can be traced to a named concept,
-        an interpretation rule, and a place in the broader framework workflow.
+        Every metric passes, so the run is <strong>Passed</strong>. The pillar bands still show where to look next: three of the four pillars
+        are in the <strong>watch</strong> band, and Authenticity rests on only two pieces of evidence.
       </p>
+      <h3>Output variables</h3>
+      <p>The Cockpit reads these values from <code>current-metrics.json</code>:</p>
+      <ul>
+        <li><code>iackScore</code>: the overall score, round(100 &middot; S).</li>
+        <li><code>validationStatus</code>: the run state, Passed, Review or Action Required.</li>
+        <li><code>confidence</code>: high when every metric passed, medium otherwise.</li>
+        <li><code>openFindings</code>: F, the number of metrics below their threshold.</li>
+        <li><code>pillars[].score</code> and <code>pillars[].status</code>: each pillar's score on the 0 to 100 scale and its status band.</li>
+      </ul>
+      <h3>Assumptions and limits</h3>
+      <ul>
+        <li>Metric scores are assessed values. Their quality depends on the assessment method and evidence behind them.</li>
+        <li>Confidence reflects how much evidence there is, not how strong each piece is.</li>
+        <li>Weights express relative importance and must be chosen and justified by the assessor; equal weights are only a starting point.</li>
+        <li>A high overall score can hide one weak pillar, which is why pillar status and findings are reported alongside it.</li>
+      </ul>
     </section>
 
     <section id="cockpit">
@@ -673,7 +669,7 @@ Interpretation labels:
           <text class="label" class="label" x="95" y="116" font-size="12" text-anchor="middle">Observed conditions</text>
 
           <rect class="accent" x="220" y="70" rx="14" ry="14" width="150" height="64"></rect>
-          <text class="label" class="label" x="295" y="97" font-size="16" text-anchor="middle">compute_iack_metrics</text>
+          <text class="label" class="label" x="295" y="97" font-size="16" text-anchor="middle">score_assessment</text>
           <text class="label" class="label" x="295" y="116" font-size="12" text-anchor="middle">Metric generation logic</text>
 
           <rect class="accent" x="420" y="70" rx="14" ry="14" width="150" height="64"></rect>
@@ -716,51 +712,47 @@ Interpretation labels:
       </p>
       <h3>MITRE ATT&amp;CK mapping</h3>
       <p>
-        A future IACK extension should map framework metrics and validation outputs to relevant MITRE ATT&amp;CK techniques so that
-        model results can be connected to recognized adversary behavior categories and practical defensive decision-making.
+        Each pipeline run maps the four pillars to MITRE ATT&amp;CK techniques with <code>scripts/generate-mitre-mapping.py</code>. The rules
+        live in <code>assets/data/iack-attack-rules.json</code> and the result is published as <code>iack-mitre-mapping.json</code>, one item per pillar
+        with its technique, pillar score, rating, confidence and a recommended defensive action.
       </p>
-      <ul>
-        <li>Tactic alignment: relate IACK findings to attacker objectives such as execution, persistence, privilege escalation, or defense evasion.</li>
-        <li>Technique linkage: connect validation outcomes or evidence patterns to specific ATT&amp;CK techniques where appropriate.</li>
-        <li>Defensive response: use mapped outputs to inform control selection, integration priorities, and follow-on review actions.</li>
-      </ul>
+      <pre><code>Pillar           Tactic             Technique
+Integrity        Impact             T1565  Data Manipulation
+Authenticity     Credential Access  T1078  Valid Accounts
+Confidentiality  Exfiltration       T1041  Exfiltration Over C2 Channel
+Key Management   Credential Access  T1552  Unsecured Credentials</code></pre>
       <p>
-        This mapping should be treated as a documented roadmap extension rather than a finished claim, preserving the academic discipline
-        of the current release while showing how IACK can grow into a stronger operational research reference.
+        A pillar in the <strong>good</strong> band is marked <em>Validated</em>; any other pillar is marked <em>Review</em>. This links a weak
+        score to the adversary behaviour it leaves room for, and to a concrete next step.
       </p>
       <h3>Concrete ATT&amp;CK example</h3>
       <p>
-        One practical starting example is to map an IACK authentication-related validation concern to
-        <code>T1078 Valid Accounts</code>. In ATT&amp;CK, this technique covers the abuse of legitimate credentials,
-        which makes it a useful reference point when IACK outputs suggest elevated trust risk around account use,
-        authentication anomalies, or evidence that a valid account may be operating outside expected patterns.
+        Authenticity maps to <code>T1078 Valid Accounts</code>, which covers attackers using legitimate credentials. When the Authenticity pillar
+        is in the watch or action band, or rests on little evidence, valid-account abuse becomes a more realistic path into the system.
       </p>
       <ul>
         <li><strong>Tactic context</strong>: valid-account abuse can support initial access, persistence, privilege escalation, or defense evasion depending on how the account is used.</li>
-        <li><strong>IACK interpretation</strong>: if validation shows trusted account activity with unresolved findings or weak confidence, the framework can flag that condition for closer review.</li>
-        <li><strong>Defensive implication</strong>: the next action may be tighter log review, privileged-account scrutiny, authentication hardening, or stronger anomaly detection around account behavior.</li>
+        <li><strong>IACK interpretation</strong>: the mapping item is marked <em>Review</em> and carries the pillar score and confidence, so the analyst sees why it was flagged.</li>
+        <li><strong>Defensive implication</strong>: the recommended action is to strengthen identity validation, trust verification and certificate checks, then reassess.</li>
       </ul>
       <h3>JSON evidence example</h3>
+      <p>An excerpt of the <code>overview</code> block in <code>current-metrics.json</code> for the scoring example above:</p>
       <pre><code>{
-  "assessmentId": "iack-2026-06-26-001",
-  "overallScore": 81,
-  "validationStatus": "Passed",
-  "confidence": 0.91,
-  "openFindings": 5,
-  "pillars": {
-    "integrity": 78,
-    "authenticity": 83,
-    "confidentiality": 80,
-    "keyManagement": 84
-  },
-  "changeSummary": [
-    "Integrity score dropped 3 points after artifact drift detection.",
-    "Validation coverage improved after metric test alignment."
-  ]
+  "overview": {
+    "iackScore": 82,
+    "validationStatus": "Passed",
+    "confidence": "high",
+    "openFindings": 0,
+    "pillars": [
+      { "name": "Integrity",       "score": 78, "status": "watch" },
+      { "name": "Authenticity",    "score": 84, "status": "watch" },
+      { "name": "Confidentiality", "score": 81, "status": "watch" },
+      { "name": "Key Management",  "score": 85, "status": "good" }
+    ]
+  }
 }</code></pre>
       <p>
-        This small artifact example makes the documentation more tangible because readers can see how a real metric object supports
-        interpretation, validation discussion, and future ATT&amp;CK alignment without needing to leave the Learning Hub.
+        Every value in this object can be traced back through the model definitions to a metric and its evidence in the assessment input.
       </p>
     </section>
 
