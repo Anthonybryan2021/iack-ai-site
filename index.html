@@ -144,6 +144,22 @@
       color: #d9fffa;
     }
 
+    pre {
+      background: #0a1418;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: none;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+    }
+
     .hub-nav {
       display: flex;
       flex-wrap: wrap;
@@ -300,151 +316,294 @@
     <section id="foundations">
       <h2>Foundations</h2>
       <p>
-        Foundations introduces the four pillars of IACK: integrity, authenticity, confidentiality, and key management.
-        This section should be the starting point for understanding what the framework measures and why those measurements matter.
+        IACK measures four security properties, called pillars. Each pillar is assessed through one or more metrics,
+        and every metric is tied to the evidence that supports it. The result is a score you can trace back to what was
+        actually observed, not a list of boxes that were ticked.
       </p>
+      <div class="grid">
+        <div class="card">
+          <h3>Integrity</h3>
+          <p>Is the system and its data in the state it should be? Typical metrics: file integrity monitoring, configuration drift, change control coverage.</p>
+        </div>
+        <div class="card">
+          <h3>Authenticity</h3>
+          <p>Can identities, requests and artifacts be trusted to come from where they claim? Typical metrics: MFA coverage, service identity verification, signed releases.</p>
+        </div>
+        <div class="card">
+          <h3>Confidentiality</h3>
+          <p>Is sensitive data exposed only to those who should see it? Typical metrics: encryption at rest and in transit, access reviews, data classification.</p>
+        </div>
+        <div class="card">
+          <h3>Key Management</h3>
+          <p>Are cryptographic keys generated, stored, rotated and retired with discipline? Typical metrics: rotation age, KMS policy coverage, key access logging.</p>
+        </div>
+      </div>
+      <p>
+        The pillars depend on each other. Encryption (confidentiality) is only as strong as the keys behind it (key management),
+        and a verified identity (authenticity) means little if the system it acts on has drifted (integrity). Assessing all four
+        together gives a more honest picture of trust than any one of them alone.
+      </p>
+      <h3>How IACK differs from a checklist</h3>
       <ul>
-        <li>Define each pillar in practical and research terms.</li>
-        <li>Explain how the pillars relate to trust, verification, and secure system design.</li>
-        <li>Clarify how IACK differs from a generic checklist by emphasizing measurable security reasoning.</li>
+        <li><strong>Every control is a metric</strong>: it has a score between 0 and 1, a weight, and a pass threshold, instead of a yes/no answer.</li>
+        <li><strong>Evidence is required</strong>: a metric with no evidence attached fails validation and cannot be scored.</li>
+        <li><strong>Confidence is explicit</strong>: the amount of supporting evidence sets how much a result should be trusted.</li>
+        <li><strong>Results are reproducible</strong>: the same input file always produces the same output, so runs can be compared over time.</li>
       </ul>
+      <p>
+        Besides the four pillars, assessments can include <code>governance</code> and <code>asset_management</code> metrics,
+        which IACK maps to the NIST CSF 2.0 Govern and Identify functions.
+      </p>
     </section>
 
     <section id="workflow">
       <h2>Workflow</h2>
       <p>
-        Workflow describes the path from environment setup to framework execution, evidence capture, and documented outcomes.
-        It should help future learners understand not only what to run, but how to think through the process in order.
+        An IACK run follows the same order every time: prepare the input, validate it, score it, then publish and review the results.
+        Keeping that order is what makes two runs comparable.
       </p>
-      <ul>
-        <li>Start with installation, environment preparation, and expected prerequisites.</li>
-        <li>Describe the framework sequence from setup to execution and review.</li>
-        <li>Show how each workflow step contributes to repeatable research and operational clarity.</li>
-      </ul>
+      <h3>1. Install</h3>
+      <p>IACK requires Python 3.11 or later.</p>
+      <pre><code>pip install iack-framework</code></pre>
+      <h3>2. Describe the assessment</h3>
+      <p>
+        Create an assessment input file in JSON. It names the system and lists the metrics being assessed, each with its pillar
+        (<code>domain</code>), score, weight, threshold and evidence. The repository includes a complete example in
+        <code>examples/assessment-input.json</code>.
+      </p>
+      <pre><code>{
+  "assessment_id": "example-001",
+  "system_name": "demo-system",
+  "assessment_date": "2026-05-21",
+  "metrics": [
+    {
+      "metric_id": "M-001",
+      "metric_name": "Database encryption control",
+      "domain": "confidentiality",
+      "weight": 0.25,
+      "threshold": 0.8,
+      "confidence_rule": "evidence_count",
+      "score": 0.9,
+      "evidence": ["kms-policy", "db-config", "audit-log"]
+    }
+  ]
+}</code></pre>
+      <h3>3. Validate, score and report</h3>
+      <pre><code># Check the input is complete and consistent (exit code 1 on failure)
+python -m iack.validators.assessment_validator assessment-input.json
+
+# Compute the weighted score and per-metric results
+python -m iack.metrics.model assessment-input.json
+
+# Write JSON, CSV and Markdown reports to data/output/
+python -m iack.outputs.report_writer assessment-input.json
+
+# Add NIST CSF function mapping to each metric result
+python -m iack.mappings.csf_mapping assessment-input.json</code></pre>
+      <h3>4. Publish and review</h3>
+      <p>
+        Maintainers run <code>scripts/run-iack-pipeline.ps1</code>, which scores the input, exports <code>current-metrics.json</code>
+        for the Cockpit, appends the run to <code>validation-history.json</code>, generates the MITRE ATT&amp;CK mapping, and records
+        SHA-256 hashes of the published artifacts. Reviewers then read the results in the Cockpit and decide what to fix before the next run.
+      </p>
     </section>
 
     <section id="validation">
       <h2>Validation</h2>
       <p>
-        Validation explains how IACK checks whether expected security conditions are being met and whether outputs can be trusted.
-        This section should make verification logic visible and understandable for both technical and academic audiences.
+        IACK validates at two points: before scoring, to make sure the input can be trusted, and after scoring, to classify the outcome
+        of the run. An input that fails validation is never scored.
       </p>
+      <h3>Input validation</h3>
+      <p>The validator rejects an assessment if any of these rules is broken:</p>
       <ul>
-        <li>Document what is being validated and why each validation matters.</li>
-        <li>Explain pass, fail, warning, and exception conditions in clear language.</li>
-        <li>Connect validation results to traceability, reproducibility, and confidence in findings.</li>
+        <li>The file has <code>assessment_id</code>, <code>system_name</code>, <code>assessment_date</code> and a non-empty <code>metrics</code> list.</li>
+        <li>Every metric has an id, name, domain, weight, threshold, confidence rule, score and evidence.</li>
+        <li><code>score</code>, <code>weight</code> and <code>threshold</code> are numbers between 0 and 1.</li>
+        <li>Every metric lists at least one evidence item.</li>
+        <li>The weights of all metrics add up to exactly 1.00, so the overall score is a true weighted average.</li>
       </ul>
+      <p>
+        The validator prints each problem it finds and exits with code 1, so it can block a CI job or a pipeline step.
+      </p>
+      <h3>Result states</h3>
+      <div class="grid">
+        <div class="card">
+          <h3>Passed</h3>
+          <p>Every metric met its threshold. Confidence in the run is high.</p>
+        </div>
+        <div class="card">
+          <h3>Review</h3>
+          <p>One or two metrics failed, but the overall score is 70 or more. The posture is acceptable with named gaps to close.</p>
+        </div>
+        <div class="card">
+          <h3>Action Required</h3>
+          <p>More than two metrics failed, or the overall score is below 70. The failed controls need work before the result can be relied on.</p>
+        </div>
+      </div>
+      <h3>Traceability</h3>
+      <p>
+        Each run is appended to <code>validation-history.json</code> with its run id, score, state, confidence and test counts, and
+        the pipeline records SHA-256 hashes of the published artifacts in <code>iack-artifact-hashes.txt</code>. Together they let a
+        reviewer confirm which run produced a result and check that the published files have not changed since.
+      </p>
     </section>
 
     <section id="metrics">
       <h2>Metrics</h2>
       <p>
-        Metrics focuses on measurable outputs, scoring logic, and the interpretation of framework results over time.
-        It should help learners understand how evidence is translated into useful security insight.
+        Each metric produces a small, fixed set of outputs. They are designed to be read the same way in every run, so results can be
+        compared over time and across systems.
       </p>
+      <h3>Per-metric results</h3>
       <ul>
-        <li>Define the major metrics produced by the framework.</li>
-        <li>Explain how scores, states, or classifications should be interpreted.</li>
-        <li>Show how metrics support comparison, trend analysis, and formal study.</li>
+        <li><code>score</code>: the assessed value, from 0 (control absent) to 1 (fully effective).</li>
+        <li><code>passed</code>: true when the score is at or above the metric's <code>threshold</code>.</li>
+        <li><code>confidence</code>: <strong>high</strong> with 3 or more evidence items, <strong>medium</strong> with 2, <strong>low</strong> with 1.</li>
+        <li><code>evidence_count</code>: how many evidence items support the score.</li>
       </ul>
+      <h3>Run-level results</h3>
+      <p>The overall score is the weighted sum of metric scores. Because the weights add up to 1, it stays between 0 and 1:</p>
+      <pre><code>overall_weighted_score = &Sigma; (score&#7522; &times; weight&#7522;)        where &Sigma; weight&#7522; = 1
+
+passed&#7522;  = score&#7522; &ge; threshold&#7522;</code></pre>
+      <p>
+        The run also reports <code>metrics_passed</code> and <code>metrics_failed</code>. For the Cockpit, scores are shown on a
+        0 to 100 scale, and each pillar gets a status: <strong>good</strong> at 85 or more, <strong>watch</strong> from 70 to 84,
+        and <strong>action</strong> below 70.
+      </p>
+      <h3>Worked example</h3>
+      <p>Using the four metrics in <code>examples/assessment-input.json</code>, each with a weight of 0.25:</p>
+      <pre><code>Metric  Domain           Score  Threshold  Passed  Evidence  Confidence
+M-001   confidentiality  0.90   0.80       yes     3         high
+M-002   authenticity     0.80   0.75       yes     2         medium
+M-003   integrity        0.65   0.70       no      1         low
+M-004   governance       0.85   0.70       yes     3         high
+
+overall = 0.25 &times; (0.90 + 0.80 + 0.65 + 0.85) = 0.80   (80 in the Cockpit)
+metrics_passed = 3, metrics_failed = 1  &rarr;  state: Review</code></pre>
+      <p>
+        Read together, the numbers say more than the score alone: the posture is solid overall, but file integrity monitoring is below
+        its threshold and is backed by a single piece of evidence, so it is both the weakest control and the least certain one.
+      </p>
     </section>
 
     <section id="mathematical-model">
       <h2>Mathematical Model</h2>
       <p>
-        The IACK mathematical model explains how structured assessment inputs are converted into interpretable security outputs.
-        At the center of this process is <code>compute_iack_metrics</code>, which transforms evidence-backed values into a repeatable
-        set of framework results designed for validation, comparison, and research-oriented interpretation.
-      </p>
-      <p>
-        In practical terms, the model begins with assessment inputs that describe the observed security condition of a target environment.
-        Those inputs are evaluated through framework logic tied to the IACK pillars: integrity, authenticity, confidentiality, and key management.
-        The purpose of the model is not only to generate a score, but to preserve traceability between observed conditions, scoring assumptions,
-        and final interpretation.
+        The IACK model turns an assessment input into a small set of scores and states. The scoring is implemented in
+        <code>score_assessment</code> (<code>iack.metrics.model</code>), and the Cockpit export that adds pillar status and the
+        run state is produced by <code>scripts/generate-metrics.py</code>. The model does not measure a system by itself: it
+        aggregates assessed values and their evidence in a fixed, documented way, so that two assessments can be compared fairly.
       </p>
       <div class="grid">
         <div class="card">
-          <h3>Core variables</h3>
-          <p>Inputs should represent measurable security conditions, control observations, or validated assessment responses that can be traced back to evidence.</p>
+          <h3>Inputs</h3>
+          <p>For each metric: a score, a weight and a pass threshold, all between 0 and 1, plus the list of evidence that supports the score.</p>
         </div>
         <div class="card">
-          <h3>Transformation logic</h3>
-          <p>The model applies structured rules, weights, or scoring logic to convert raw inputs into normalized framework outputs.</p>
+          <h3>Transformation</h3>
+          <p>A weighted sum gives the overall score; each metric is compared with its threshold; the amount of evidence sets its confidence.</p>
         </div>
         <div class="card">
           <h3>Interpretation</h3>
-          <p>Outputs should be readable as meaningful security states, not just abstract numbers, so that the framework supports both operations and study.</p>
+          <p>Scores are shown from 0 to 100, each pillar gets a status band, and the run gets a state: Passed, Review or Action Required.</p>
         </div>
         <div class="card">
           <h3>Repeatability</h3>
-          <p>The same validated inputs should produce consistent outputs, making the model suitable for comparison, auditing, and reproducible analysis.</p>
+          <p>Scoring has no randomness and no dependence on time, so the same input always gives the same result. Changes to the formulas are logged in <code>formula-changelog.json</code>.</p>
         </div>
       </div>
-      <p>
-        A useful way to think about the model is as a documented path:
-        <code>assessment-input.json -&gt; compute_iack_metrics -&gt; current-metrics.json -&gt; cockpit interpretation</code>.
-        This path matters because it preserves a clear connection between what was assessed, how it was processed, and what was finally reported.
-      </p>
-      <ul>
-        <li>Define each input variable in terms of evidence, source, and expected value meaning.</li>
-        <li>Document scoring assumptions, including weighting, normalization, thresholds, and interpretation boundaries.</li>
-        <li>Explain how validation affects confidence in the resulting metric outputs.</li>
-        <li>Clarify which outputs are descriptive, which are comparative, and which are decision-support signals.</li>
-      </ul>
-      <p>
-        Over time, this section can grow into the formal reference for IACK equations, threshold definitions, and scoring revisions.
-        That makes the mathematical layer not just a technical implementation detail, but an academic record of how the framework reasons about security conditions.
-      </p>
+      <h3>Definitions</h3>
+      <p>For an assessment with metrics <em>i</em> = 1 &hellip; <em>n</em>, each with score <em>s&#7522;</em>, weight <em>w&#7522;</em>, threshold <em>t&#7522;</em> and evidence count <em>e&#7522;</em>:</p>
+      <pre><code>Inputs        s&#7522;, w&#7522;, t&#7522; &isin; [0, 1]      &Sigma; w&#7522; = 1      e&#7522; &ge; 1
+
+Overall       S = &Sigma; w&#7522; &middot; s&#7522;                   (0 to 1)
+IACK score    round(100 &middot; S)                  (0 to 100, shown in the Cockpit)
+
+Pass          p&#7522; = 1 if s&#7522; &ge; t&#7522;, otherwise 0
+Findings      F = n &minus; &Sigma; p&#7522;                    (metrics below threshold)
+
+Confidence    c&#7522; = high    if e&#7522; &ge; 3
+                   medium  if e&#7522; = 2
+                   low     if e&#7522; = 1
+
+Pillar status good    if score &ge; 85
+              watch   if 70 &le; score &lt; 85
+              action  if score &lt; 70
+
+Run state     Passed           if F = 0                  (run confidence: high)
+              Review           if F &le; 2 and score &ge; 70  (run confidence: medium)
+              Action Required  otherwise                 (run confidence: medium)</code></pre>
       <h3>Scoring example</h3>
       <p>
-        The example below shows how a pillar score can be expressed as a weighted interpretation of validated inputs.
-        It is a documentation example intended to illustrate the logic path from observed condition to final score.
+        The assessment in <code>assets/data/assessment-input.json</code> has one metric per pillar, each with weight 0.25 and threshold 0.70:
       </p>
-      <pre><code>IACK Example: Interpreting a framework run from current-metrics.json
+      <pre><code>Pillar           s&#7522;     e&#7522;   Passed  Confidence  Score  Status
+Integrity        0.78   3    yes     high        78     watch
+Authenticity     0.84   2    yes     medium      84     watch
+Confidentiality  0.81   3    yes     high        81     watch
+Key Management   0.85   3    yes     high        85     good
 
-overallScore = 81
-validationStatus = "Passed"
-confidence = 0.91
-openFindings = 5
-pillars.integrity = 78
-
-Illustrative interpretation path:
-1. overallScore reflects the combined framework result for the assessed run.
-2. validationStatus = "Passed" indicates the run met the expected validation condition.
-3. confidence = 0.91 indicates strong trust in the output quality for interpretation.
-4. openFindings = 5 shows unresolved review items still requiring analyst attention.
-5. pillars.integrity = 78 shows the integrity-specific result inside the broader IACK assessment.
-
-Interpretation labels:
-- 80+ can be documented as a strong current framework posture.
-- A passed validation state increases trust in the score interpretation.
-- Open findings prevent the score from being treated as final perfection.
-- Pillar-level values help analysts identify which domain needs closer review.</code></pre>
-      <h3>Variable definitions</h3>
-      <ul>
-        <li><code>overallScore</code>: the combined framework result for the current assessed run.</li>
-        <li><code>validationStatus</code>: the documented validation outcome attached to the current metric state.</li>
-        <li><code>confidence</code>: the degree of trust assigned to the current interpreted output.</li>
-        <li><code>openFindings</code>: the number of unresolved issues still requiring analyst review.</li>
-        <li><code>pillars.integrity</code>: the integrity-specific pillar result inside the broader IACK model.</li>
-      </ul>
+S = 0.25 &times; (0.78 + 0.84 + 0.81 + 0.85) = 0.82   &rarr;  IACK score 82
+F = 0                                           &rarr;  Passed, confidence high</code></pre>
       <p>
-        These variables make the model easier to read as a formal system because each output can be traced to a named concept,
-        an interpretation rule, and a place in the broader framework workflow.
+        Every metric passes, so the run is <strong>Passed</strong>. The pillar bands still show where to look next: three of the four pillars
+        are in the <strong>watch</strong> band, and Authenticity rests on only two pieces of evidence.
       </p>
+      <h3>Output variables</h3>
+      <p>The Cockpit reads these values from <code>current-metrics.json</code>:</p>
+      <ul>
+        <li><code>iackScore</code>: the overall score, round(100 &middot; S).</li>
+        <li><code>validationStatus</code>: the run state, Passed, Review or Action Required.</li>
+        <li><code>confidence</code>: high when every metric passed, medium otherwise.</li>
+        <li><code>openFindings</code>: F, the number of metrics below their threshold.</li>
+        <li><code>pillars[].score</code> and <code>pillars[].status</code>: each pillar's score on the 0 to 100 scale and its status band.</li>
+      </ul>
+      <h3>Assumptions and limits</h3>
+      <ul>
+        <li>Metric scores are assessed values. Their quality depends on the assessment method and evidence behind them.</li>
+        <li>Confidence reflects how much evidence there is, not how strong each piece is.</li>
+        <li>Weights express relative importance and must be chosen and justified by the assessor; equal weights are only a starting point.</li>
+        <li>A high overall score can hide one weak pillar, which is why pillar status and findings are reported alongside it.</li>
+      </ul>
     </section>
 
     <section id="cockpit">
       <h2>Cockpit</h2>
       <p>
-        Cockpit explains how the IACK Cockpit presents framework outputs in a reviewable and operationally useful form.
-        This section should connect raw framework activity with visibility, evidence surfaces, and informed decision-making.
+        The IACK Cockpit is the review surface for a run. It reads <code>current-metrics.json</code>, the export produced by the pipeline,
+        and presents it for both operational review and academic discussion. The Cockpit only displays results; the assessment input
+        and the raw scoring output remain the source of truth.
       </p>
+      <div class="grid">
+        <div class="card">
+          <h3>Overview</h3>
+          <p>The IACK score, validation state, confidence, open findings, pillar scores with their status, what changed since the last run, and the recommended next action.</p>
+        </div>
+        <div class="card">
+          <h3>Validation Lab</h3>
+          <p>The dataset and scenario used, the run id, tests passed and failed, run duration, and the log of the run.</p>
+        </div>
+        <div class="card">
+          <h3>Integrity</h3>
+          <p>Artifact verification: drift events, verified artifacts, exceptions, and open integrity issues.</p>
+        </div>
+        <div class="card">
+          <h3>Reports</h3>
+          <p>Executive, technical and research summaries of the run, plus links to the exported files.</p>
+        </div>
+      </div>
+      <h3>Reading a run</h3>
       <ul>
-        <li>Describe the role of the cockpit as an interpretation and monitoring layer.</li>
-        <li>Explain how users read outputs, states, and evidence artifacts.</li>
-        <li>Connect cockpit views to both operational usage and academic demonstration.</li>
+        <li>Start with the validation state, not the score. A high score in <strong>Review</strong> still has failed controls.</li>
+        <li>Check confidence next. A pillar scored on a single piece of evidence deserves a second look before it is reported.</li>
+        <li>Use pillar status to decide where to focus: <strong>action</strong> first, then <strong>watch</strong>.</li>
+        <li>Compare with earlier runs in the validation history to tell a real improvement from noise.</li>
       </ul>
+      <p>
+        Every export also includes the raw assessment result, so any number on screen can be traced back to the metric and evidence that produced it.
+      </p>
     </section>
 
     <section id="architecture">
@@ -483,10 +642,9 @@ Interpretation labels:
         This design is strong because each stage has a distinct responsibility while still contributing to a single evidence-backed narrative.
       </p>
       <ul>
-        <li>Document the purpose of each component, script, data artifact, and review surface.</li>
-        <li>Explain how evidence moves from assessment intake to published metric outputs.</li>
-        <li>Clarify how validation history and formula changes preserve traceability over time.</li>
-        <li>Show how the cockpit serves as a consumption layer rather than the source of truth itself.</li>
+        <li><strong>Evidence flows one way</strong>: from the assessment input, through scoring, into published artifacts, and on to the Cockpit. No stage edits an earlier one.</li>
+        <li><strong>History is append-only</strong>: each run adds an entry to the validation history, and scoring changes are logged in the formula changelog, so older results stay interpretable.</li>
+        <li><strong>The Cockpit is a consumer</strong>: it reads published artifacts and never acts as the source of truth.</li>
       </ul>
       <p>
         This architecture also prepares IACK for later expansion, including stronger automation, external integrations, MITRE ATT&amp;CK mapping,
@@ -511,7 +669,7 @@ Interpretation labels:
           <text class="label" class="label" x="95" y="116" font-size="12" text-anchor="middle">Observed conditions</text>
 
           <rect class="accent" x="220" y="70" rx="14" ry="14" width="150" height="64"></rect>
-          <text class="label" class="label" x="295" y="97" font-size="16" text-anchor="middle">compute_iack_metrics</text>
+          <text class="label" class="label" x="295" y="97" font-size="16" text-anchor="middle">score_assessment</text>
           <text class="label" class="label" x="295" y="116" font-size="12" text-anchor="middle">Metric generation logic</text>
 
           <rect class="accent" x="420" y="70" rx="14" ry="14" width="150" height="64"></rect>
@@ -554,65 +712,80 @@ Interpretation labels:
       </p>
       <h3>MITRE ATT&amp;CK mapping</h3>
       <p>
-        A future IACK extension should map framework metrics and validation outputs to relevant MITRE ATT&amp;CK techniques so that
-        model results can be connected to recognized adversary behavior categories and practical defensive decision-making.
+        Each pipeline run maps the four pillars to MITRE ATT&amp;CK techniques with <code>scripts/generate-mitre-mapping.py</code>. The rules
+        live in <code>assets/data/iack-attack-rules.json</code> and the result is published as <code>iack-mitre-mapping.json</code>, one item per pillar
+        with its technique, pillar score, rating, confidence and a recommended defensive action.
       </p>
-      <ul>
-        <li>Tactic alignment: relate IACK findings to attacker objectives such as execution, persistence, privilege escalation, or defense evasion.</li>
-        <li>Technique linkage: connect validation outcomes or evidence patterns to specific ATT&amp;CK techniques where appropriate.</li>
-        <li>Defensive response: use mapped outputs to inform control selection, integration priorities, and follow-on review actions.</li>
-      </ul>
+      <pre><code>Pillar           Tactic             Technique
+Integrity        Impact             T1565  Data Manipulation
+Authenticity     Credential Access  T1078  Valid Accounts
+Confidentiality  Exfiltration       T1041  Exfiltration Over C2 Channel
+Key Management   Credential Access  T1552  Unsecured Credentials</code></pre>
       <p>
-        This mapping should be treated as a documented roadmap extension rather than a finished claim, preserving the academic discipline
-        of the current release while showing how IACK can grow into a stronger operational research reference.
+        A pillar in the <strong>good</strong> band is marked <em>Validated</em>; any other pillar is marked <em>Review</em>. This links a weak
+        score to the adversary behaviour it leaves room for, and to a concrete next step.
       </p>
       <h3>Concrete ATT&amp;CK example</h3>
       <p>
-        One practical starting example is to map an IACK authentication-related validation concern to
-        <code>T1078 Valid Accounts</code>. In ATT&amp;CK, this technique covers the abuse of legitimate credentials,
-        which makes it a useful reference point when IACK outputs suggest elevated trust risk around account use,
-        authentication anomalies, or evidence that a valid account may be operating outside expected patterns.
+        Authenticity maps to <code>T1078 Valid Accounts</code>, which covers attackers using legitimate credentials. When the Authenticity pillar
+        is in the watch or action band, or rests on little evidence, valid-account abuse becomes a more realistic path into the system.
       </p>
       <ul>
         <li><strong>Tactic context</strong>: valid-account abuse can support initial access, persistence, privilege escalation, or defense evasion depending on how the account is used.</li>
-        <li><strong>IACK interpretation</strong>: if validation shows trusted account activity with unresolved findings or weak confidence, the framework can flag that condition for closer review.</li>
-        <li><strong>Defensive implication</strong>: the next action may be tighter log review, privileged-account scrutiny, authentication hardening, or stronger anomaly detection around account behavior.</li>
+        <li><strong>IACK interpretation</strong>: the mapping item is marked <em>Review</em> and carries the pillar score and confidence, so the analyst sees why it was flagged.</li>
+        <li><strong>Defensive implication</strong>: the recommended action is to strengthen identity validation, trust verification and certificate checks, then reassess.</li>
       </ul>
       <h3>JSON evidence example</h3>
+      <p>An excerpt of the <code>overview</code> block in <code>current-metrics.json</code> for the scoring example above:</p>
       <pre><code>{
-  "assessmentId": "iack-2026-06-26-001",
-  "overallScore": 81,
-  "validationStatus": "Passed",
-  "confidence": 0.91,
-  "openFindings": 5,
-  "pillars": {
-    "integrity": 78,
-    "authenticity": 83,
-    "confidentiality": 80,
-    "keyManagement": 84
-  },
-  "changeSummary": [
-    "Integrity score dropped 3 points after artifact drift detection.",
-    "Validation coverage improved after metric test alignment."
-  ]
+  "overview": {
+    "iackScore": 82,
+    "validationStatus": "Passed",
+    "confidence": "high",
+    "openFindings": 0,
+    "pillars": [
+      { "name": "Integrity",       "score": 78, "status": "watch" },
+      { "name": "Authenticity",    "score": 84, "status": "watch" },
+      { "name": "Confidentiality", "score": 81, "status": "watch" },
+      { "name": "Key Management",  "score": 85, "status": "good" }
+    ]
+  }
 }</code></pre>
       <p>
-        This small artifact example makes the documentation more tangible because readers can see how a real metric object supports
-        interpretation, validation discussion, and future ATT&amp;CK alignment without needing to leave the Learning Hub.
+        Every value in this object can be traced back through the model definitions to a metric and its evidence in the assessment input.
       </p>
     </section>
 
     <section id="release-discipline">
       <h2>Release Discipline</h2>
       <p>
-        Release Discipline documents how framework changes are prepared, reviewed, versioned, and published responsibly.
-        This section helps preserve the long-term integrity of IACK as both a technical framework and a learning resource.
+        Because IACK produces numbers that people compare over time, a change to the framework can change what a score means.
+        Releases follow a fixed process so that every published version is tested, documented and traceable.
       </p>
+      <h3>Versioning</h3>
+      <p>IACK uses Semantic Versioning (<code>MAJOR.MINOR.PATCH</code>):</p>
       <ul>
-        <li>Record release expectations, version updates, and evidence requirements.</li>
-        <li>Explain how roadmap progress connects to stable publication practices.</li>
-        <li>Show why disciplined release management supports trust, continuity, and future academic use.</li>
+        <li><strong>PATCH</strong>: backward-compatible bug fixes and corrections.</li>
+        <li><strong>MINOR</strong>: new backward-compatible features, controls, APIs or commands.</li>
+        <li><strong>MAJOR</strong>: breaking changes to package structure, imports, file formats, or the assessment outputs people rely on.</li>
       </ul>
+      <h3>Release gates</h3>
+      <p>A version is released only when all of these pass in CI:</p>
+      <ul>
+        <li>The test suite (<code>pytest</code>) passes.</li>
+        <li>The package builds (<code>python -m build</code>).</li>
+        <li>The distribution metadata validates (<code>twine check</code>).</li>
+        <li>The README and <code>CHANGELOG.md</code> describe what is actually shipped.</li>
+      </ul>
+      <p>
+        Publishing a GitHub release triggers the PyPI upload automatically from CI, so no package is ever uploaded from a personal machine.
+        Changes to the scoring logic are also recorded in <code>formula-changelog.json</code>, so results from different versions can be interpreted correctly.
+      </p>
+      <p>
+        The current release is <strong>0.2.0</strong>. See the
+        <a href="https://github.com/Anthonybryan2021/iack-framework/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">changelog</a>
+        and <a href="https://github.com/Anthonybryan2021/iack-framework/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">roadmap</a> for details.
+      </p>
     </section>
 
     <section>
