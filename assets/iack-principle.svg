@@ -100,4 +100,5 @@
 <path d="M204,1086 l14,24 h-28 Z" fill="none" stroke="#f5b546" stroke-width="2.5" stroke-linejoin="round"/><line x1="204" y1="1095" x2="204" y2="1102" stroke="#f5b546" stroke-width="2.5"/><circle cx="204" cy="1106" r="1.5" fill="#f5b546"/>
 <text x="232" y="1106" font-size="21" text-anchor="start"><tspan fill="#f5b546" font-weight="800" font-style="normal">LIMIT: </tspan><tspan fill="#ffffff" font-weight="400" font-style="normal">Results are only as accurate as the assessed values and the evidence behind them.</tspan></text>
 <text x="232" y="1140" font-size="19" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="italic">IACK makes them transparent and checkable; it does not make them true.</text>
+<text x="1356" y="1218" font-size="14" font-weight="500" fill="#9fc9c4" text-anchor="end" letter-spacing="0" font-style="normal">© 2026 Félix Antonio Cepeda · IACK™ Framework · Apache 2.0 code</text>
 </svg>
