@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1240" width="1400" height="1240" font-family="Segoe UI, Inter, Helvetica Neue, Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">The IACK Framework Principle</title>
+<desc id="desc">Validated input, traceable evidence and versioned artifacts feed the IACK Framework, which scores the four pillars with an explicit formula and produces repeatable, interpretable and auditable results, only as accurate as the assessed values and evidence behind them.</desc>
+<defs><radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#0d2a2e"/><stop offset="0.6" stop-color="#071618"/><stop offset="1" stop-color="#030b0c"/></radialGradient><linearGradient id="core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3a3d"/><stop offset="1" stop-color="#061719"/></linearGradient><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 Z" fill="#3fd6c6"/></marker></defs>
+<rect width="1400" height="1240" fill="url(#bg)"/>
+<path d="M0,240 h40 l20,20" fill="none" stroke="#1a7f78" stroke-width="2" opacity="0.6"/>
+<path d="M1400,240 h-40 l-20,20" fill="none" stroke="#1a7f78" stroke-width="2" opacity="0.6"/>
+<path d="M70,40 h-30 v100 h30 M1330,40 h30 v100 h-30" fill="none" stroke="#1a7f78" stroke-width="2.5"/>
+<text x="700.0" y="112" font-size="64" text-anchor="middle"><tspan fill="#3fd6c6" font-weight="800" font-style="normal">IACK </tspan><tspan fill="#ffffff" font-weight="800" font-style="normal">FRAMEWORK PRINCIPLE</tspan></text>
+<line x1="430" y1="168" x2="660" y2="168" stroke="#1a7f78" stroke-width="2"/><line x1="740" y1="168" x2="970" y2="168" stroke="#1a7f78" stroke-width="2"/>
+<rect x="684" y="160" width="32" height="26" rx="4" fill="none" stroke="#3fd6c6" stroke-width="3"/><path d="M690,160 v-8 a10,10 0 0 1 20,0 v8" fill="none" stroke="#3fd6c6" stroke-width="3"/>
+<text x="700.0" y="228" font-size="26" text-anchor="middle"><tspan fill="#3fd6c6" font-weight="500" font-style="normal">Trustworthy </tspan><tspan fill="#ffffff" font-weight="400" font-style="normal">results require </tspan><tspan fill="#3fd6c6" font-weight="500" font-style="normal">trustworthy </tspan><tspan fill="#ffffff" font-weight="400" font-style="normal">inputs.</tspan></text>
+<rect x="40" y="272" width="390" height="172" rx="12" fill="#081a1d" fill-opacity="0.9" stroke="#1a7f78" stroke-width="2"/>
+<polygon points="130.9,377.0 98.0,396.0 65.1,377.0 65.1,339.0 98.0,320.0 130.9,339.0" fill="#0b2a2c" stroke="#3fd6c6" stroke-width="2.5" filter="url(#glow)"/>
+<circle cx="98" cy="358.0" r="17" fill="#3fd6c6"/><polyline points="90,358.0 96,364.0 107,352.0" fill="none" stroke="#06191a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="152" y="316" font-size="23" font-weight="700" fill="#ffffff" text-anchor="start" letter-spacing="0" font-style="normal">Validated Input</text>
+<text x="152" y="347" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">Required fields present,</text>
+<text x="152" y="369" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">values within [0, 1],</text>
+<text x="152" y="391" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">weights sum to 1.</text>
+<rect x="40" y="472" width="390" height="172" rx="12" fill="#081a1d" fill-opacity="0.9" stroke="#1a7f78" stroke-width="2"/>
+<polygon points="130.9,577.0 98.0,596.0 65.1,577.0 65.1,539.0 98.0,520.0 130.9,539.0" fill="#0b2a2c" stroke="#3fd6c6" stroke-width="2.5" filter="url(#glow)"/>
+<path d="M84,538.0 h18 l8,8 v30 h-26 Z" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line x1="90" y1="550.0" x2="102" y2="550.0" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line x1="90" y1="558.0" x2="98" y2="558.0" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="106" cy="566.0" r="7" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line x1="111" y1="571.0" x2="117" y2="577.0" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="152" y="516" font-size="23" font-weight="700" fill="#ffffff" text-anchor="start" letter-spacing="0" font-style="normal">Traceable Evidence</text>
+<text x="152" y="547" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">Every metric cites one or</text>
+<text x="152" y="569" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">more evidence references</text>
+<text x="152" y="591" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">behind its score.</text>
+<rect x="40" y="672" width="390" height="172" rx="12" fill="#081a1d" fill-opacity="0.9" stroke="#1a7f78" stroke-width="2"/>
+<polygon points="130.9,777.0 98.0,796.0 65.1,777.0 65.1,739.0 98.0,720.0 130.9,739.0" fill="#0b2a2c" stroke="#3fd6c6" stroke-width="2.5" filter="url(#glow)"/>
+<path d="M80,746.0 L98,737.0 L116,746.0 L98,755.0 Z" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80,756.0 L98,747.0 L116,756.0 L98,765.0 Z" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80,766.0 L98,757.0 L116,766.0 L98,775.0 Z" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="112" cy="772.0" r="7" fill="#3fd6c6"/><polyline points="108,772.0 111,775.0 116,769.0" fill="none" stroke="#06191a" stroke-width="2.2"/>
+<text x="152" y="716" font-size="23" font-weight="700" fill="#ffffff" text-anchor="start" letter-spacing="0" font-style="normal">Versioned Artifacts</text>
+<text x="152" y="747" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">Outputs kept in Git with a</text>
+<text x="152" y="769" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">SHA-256 manifest, so any</text>
+<text x="152" y="791" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">change is detectable.</text>
+<rect x="970" y="272" width="390" height="172" rx="12" fill="#081a1d" fill-opacity="0.9" stroke="#1a7f78" stroke-width="2"/>
+<polygon points="1060.9,377.0 1028.0,396.0 995.1,377.0 995.1,339.0 1028.0,320.0 1060.9,339.0" fill="#0b2a2c" stroke="#3fd6c6" stroke-width="2.5" filter="url(#glow)"/>
+<path d="M1028,338.0 L1044,345.0 L1044,359.0 C1044,369.0 1036,376.0 1028,379.0 C1020,376.0 1012,369.0 1012,359.0 L1012,345.0 Z" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1021,358.0 1027,364.0 1036,353.0" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1082" y="316" font-size="23" font-weight="700" fill="#ffffff" text-anchor="start" letter-spacing="0" font-style="normal">Repeatable</text>
+<text x="1082" y="347" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">Same input, same output:</text>
+<text x="1082" y="369" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">scoring is deterministic.</text>
+<rect x="970" y="472" width="390" height="172" rx="12" fill="#081a1d" fill-opacity="0.9" stroke="#1a7f78" stroke-width="2"/>
+<polygon points="1060.9,577.0 1028.0,596.0 995.1,577.0 995.1,539.0 1028.0,520.0 1060.9,539.0" fill="#0b2a2c" stroke="#3fd6c6" stroke-width="2.5" filter="url(#glow)"/>
+<rect x="1010" y="540.0" width="36" height="36" rx="4" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1017" y="560.0" width="5" height="10" fill="#3fd6c6"/>
+<rect x="1025" y="552.0" width="5" height="18" fill="#3fd6c6"/>
+<rect x="1033" y="546.0" width="5" height="24" fill="#3fd6c6"/>
+<text x="1082" y="516" font-size="23" font-weight="700" fill="#ffffff" text-anchor="start" letter-spacing="0" font-style="normal">Interpretable</text>
+<text x="1082" y="547" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">Explicit formula, pass/fail</text>
+<text x="1082" y="569" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">per threshold, confidence</text>
+<text x="1082" y="591" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">from the evidence count.</text>
+<rect x="970" y="672" width="390" height="172" rx="12" fill="#081a1d" fill-opacity="0.9" stroke="#1a7f78" stroke-width="2"/>
+<polygon points="1060.9,777.0 1028.0,796.0 995.1,777.0 995.1,739.0 1028.0,720.0 1060.9,739.0" fill="#0b2a2c" stroke="#3fd6c6" stroke-width="2.5" filter="url(#glow)"/>
+<path d="M1014,738.0 h18 l8,8 v30 h-26 Z" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line x1="1020" y1="750.0" x2="1032" y2="750.0" fill="none" stroke="#3fd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1038" cy="768.0" r="9" fill="#3fd6c6"/><polyline points="1033,768.0 1037,772.0 1043,764.0" fill="none" stroke="#06191a" stroke-width="2.5"/>
+<text x="1082" y="716" font-size="23" font-weight="700" fill="#ffffff" text-anchor="start" letter-spacing="0" font-style="normal">Auditable</text>
+<text x="1082" y="747" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">Each score traces to its</text>
+<text x="1082" y="769" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">metric, weight and evidence;</text>
+<text x="1082" y="791" font-size="16.5" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="normal">runs and formula changes logged.</text>
+<rect x="485" y="300" width="430" height="520" rx="16" fill="url(#core)" stroke="#3fd6c6" stroke-width="3" filter="url(#glow)"/>
+<rect x="497" y="312" width="406" height="496" rx="10" fill="none" stroke="#1a7f78" stroke-width="1.5"/>
+<text x="700.0" y="420" font-size="104" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="4" font-style="normal">IACK</text>
+<text x="700.0" y="460" font-size="22" font-weight="600" fill="#3fd6c6" text-anchor="middle" letter-spacing="2" font-style="normal">F R A M E W O R K</text>
+<text x="700.0" y="522" font-size="19" font-weight="500" fill="#ffffff" text-anchor="middle" letter-spacing="0" font-style="normal">Scores evidence-backed metrics</text>
+<text x="700.0" y="548" font-size="19" font-weight="500" fill="#ffffff" text-anchor="middle" letter-spacing="0" font-style="normal">with an explicit, documented</text>
+<text x="700.0" y="574" font-size="19" font-weight="500" fill="#ffffff" text-anchor="middle" letter-spacing="0" font-style="normal">formula across four pillars:</text>
+<rect x="545" y="616" width="310" height="36" rx="18" fill="#0b2a2c" stroke="#1a7f78" stroke-width="1.5"/>
+<circle cx="569" cy="634" r="13" fill="#3fd6c6"/>
+<text x="569" y="640" font-size="17" font-weight="800" fill="#06191a" text-anchor="middle" letter-spacing="0" font-style="normal">I</text>
+<text x="593" y="640" font-size="18" font-weight="600" fill="#ffffff" text-anchor="start" letter-spacing="0" font-style="normal">Integrity</text>
+<rect x="545" y="662" width="310" height="36" rx="18" fill="#0b2a2c" stroke="#1a7f78" stroke-width="1.5"/>
+<circle cx="569" cy="680" r="13" fill="#3fd6c6"/>
+<text x="569" y="686" font-size="17" font-weight="800" fill="#06191a" text-anchor="middle" letter-spacing="0" font-style="normal">A</text>
+<text x="593" y="686" font-size="18" font-weight="600" fill="#ffffff" text-anchor="start" letter-spacing="0" font-style="normal">Authenticity</text>
+<rect x="545" y="708" width="310" height="36" rx="18" fill="#0b2a2c" stroke="#1a7f78" stroke-width="1.5"/>
+<circle cx="569" cy="726" r="13" fill="#3fd6c6"/>
+<text x="569" y="732" font-size="17" font-weight="800" fill="#06191a" text-anchor="middle" letter-spacing="0" font-style="normal">C</text>
+<text x="593" y="732" font-size="18" font-weight="600" fill="#ffffff" text-anchor="start" letter-spacing="0" font-style="normal">Confidentiality</text>
+<rect x="545" y="754" width="310" height="36" rx="18" fill="#0b2a2c" stroke="#1a7f78" stroke-width="1.5"/>
+<circle cx="569" cy="772" r="13" fill="#3fd6c6"/>
+<text x="569" y="778" font-size="17" font-weight="800" fill="#06191a" text-anchor="middle" letter-spacing="0" font-style="normal">K</text>
+<text x="593" y="778" font-size="18" font-weight="600" fill="#ffffff" text-anchor="start" letter-spacing="0" font-style="normal">Key Management</text>
+<path d="M430,358.0 H458 V560.0 H481" fill="none" stroke="#3fd6c6" stroke-width="2.5" marker-end="url(#ah)" opacity="0.9"/>
+<path d="M915,560.0 H942 V358.0 H966" fill="none" stroke="#3fd6c6" stroke-width="2.5" marker-end="url(#ah)" opacity="0.9"/>
+<path d="M430,558.0 H458 V560.0 H481" fill="none" stroke="#3fd6c6" stroke-width="2.5" marker-end="url(#ah)" opacity="0.9"/>
+<path d="M915,560.0 H942 V558.0 H966" fill="none" stroke="#3fd6c6" stroke-width="2.5" marker-end="url(#ah)" opacity="0.9"/>
+<path d="M430,758.0 H458 V560.0 H481" fill="none" stroke="#3fd6c6" stroke-width="2.5" marker-end="url(#ah)" opacity="0.9"/>
+<path d="M915,560.0 H942 V758.0 H966" fill="none" stroke="#3fd6c6" stroke-width="2.5" marker-end="url(#ah)" opacity="0.9"/>
+<rect x="40" y="900" width="1320" height="280" rx="14" fill="#061416" fill-opacity="0.92" stroke="#1a7f78" stroke-width="2"/>
+<path d="M40,924 v-12 a12,12 0 0 1 12,-12 h20" fill="none" stroke="#3fd6c6" stroke-width="3"/>
+<polygon points="156.4,1013.0 120.0,1034.0 83.6,1013.0 83.6,971.0 120.0,950.0 156.4,971.0" fill="#0b2a2c" stroke="#3fd6c6" stroke-width="2.5" filter="url(#glow)"/>
+<text x="120" y="1008" font-size="46" font-weight="700" fill="#3fd6c6" text-anchor="middle" letter-spacing="0" font-style="normal">Σ</text>
+<text x="190" y="962" font-size="23" text-anchor="start"><tspan fill="#3fd6c6" font-weight="800" font-style="normal">PRINCIPLE: </tspan><tspan fill="#ffffff" font-weight="400" font-style="italic">When the input passes validation, every metric cites evidence,</tspan></text>
+<text x="190" y="994" font-size="23" text-anchor="start"><tspan fill="#ffffff" font-weight="400" font-style="italic">and outputs are versioned, the IACK Framework produces </tspan><tspan fill="#3fd6c6" font-weight="600" font-style="italic">repeatable,</tspan></text>
+<text x="190" y="1026" font-size="23" text-anchor="start"><tspan fill="#3fd6c6" font-weight="600" font-style="italic">interpretable</tspan><tspan fill="#ffffff" font-weight="400" font-style="italic"> and </tspan><tspan fill="#3fd6c6" font-weight="600" font-style="italic">auditable</tspan><tspan fill="#ffffff" font-weight="400" font-style="italic"> security results.</tspan></text>
+<line x1="190" y1="1060" x2="1320" y2="1060" stroke="#1a7f78" stroke-width="1.5"/>
+<path d="M204,1086 l14,24 h-28 Z" fill="none" stroke="#f5b546" stroke-width="2.5" stroke-linejoin="round"/><line x1="204" y1="1095" x2="204" y2="1102" stroke="#f5b546" stroke-width="2.5"/><circle cx="204" cy="1106" r="1.5" fill="#f5b546"/>
+<text x="232" y="1106" font-size="21" text-anchor="start"><tspan fill="#f5b546" font-weight="800" font-style="normal">LIMIT: </tspan><tspan fill="#ffffff" font-weight="400" font-style="normal">Results are only as accurate as the assessed values and the evidence behind them.</tspan></text>
+<text x="232" y="1140" font-size="19" font-weight="400" fill="#9fc9c4" text-anchor="start" letter-spacing="0" font-style="italic">IACK makes them transparent and checkable; it does not make them true.</text>
+</svg>
