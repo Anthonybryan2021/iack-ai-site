@@ -211,6 +211,7 @@
     <section class="hero">
       <div class="eyebrow">IACK Framework</div>
       <h1>Integrity. Authenticity. Confidentiality. Key Management.</h1>
+      <p class="sub"><em>Integrate · Analyze · Collaborate · Protect</em></p>
       <p class="sub">
         IACK is a research-oriented cybersecurity framework focused on testable security metrics,
         validation logic, reproducible experimentation, and clearer links between implementation and formal study.
@@ -318,9 +319,13 @@
     <section id="foundations">
       <h2>Foundations</h2>
       <p>
-        IACK measures four security properties, called pillars. Each pillar is assessed through one or more metrics,
-        and every metric is tied to the evidence that supports it. The result is a score you can trace back to what was
-        actually observed, not a list of boxes that were ticked.
+        <strong>IACK</strong> stands for <strong>Integrity, Authenticity, Confidentiality, Key Management</strong>: the four
+        security properties, called pillars, that the framework assesses. Its motto, <em>Integrate · Analyze · Collaborate · Protect</em>,
+        describes how it is meant to be used; it is not an expansion of the acronym.
+      </p>
+      <p>
+        Each pillar is assessed through one or more metrics, and every metric is tied to the evidence that supports it.
+        The result is a score you can trace back to that evidence, not a list of boxes that were ticked.
       </p>
       <div class="grid">
         <div class="card">
@@ -355,6 +360,25 @@
       <p>
         Besides the four pillars, assessments can include <code>governance</code> and <code>asset_management</code> metrics,
         which IACK maps to the NIST CSF 2.0 Govern and Identify functions.
+      </p>
+      <h3>What IACK does not do</h3>
+      <ul>
+        <li>It does not measure systems by itself: scores are assessed values, which IACK checks and aggregates.</li>
+        <li>It does not verify evidence: it requires every metric to cite evidence, but does not confirm the evidence is correct.</li>
+        <li>It does not correlate events, detect threats or use AI.</li>
+      </ul>
+      <p>
+        Results are only as accurate as the assessed values and the evidence behind them. IACK makes them transparent and checkable; it does not make them true.
+      </p>
+      <h3>Research directions (not yet implemented)</h3>
+      <ul>
+        <li><strong>Windowed Efficiency (EV-IACK)</strong>: an index relating the value each stage of a security cycle generates to the time, resources and risk it consumes.</li>
+        <li><strong>Post-quantum readiness</strong>: Key Management metrics for "harvest now, decrypt later" exposure, such as an inventory of quantum-vulnerable algorithms.</li>
+        <li><strong>AI-assisted forecasting</strong> and <strong>MITRE D3FEND</strong> mapping.</li>
+      </ul>
+      <p>
+        These are areas of study and are not presented as current capabilities. The canonical definition is in
+        <a href="https://github.com/Anthonybryan2021/iack-framework/blob/main/docs/DEFINITION.md" target="_blank" rel="noopener noreferrer">DEFINITION.md</a>.
       </p>
     </section>
 
