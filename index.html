@@ -342,7 +342,7 @@
         </div>
         <div class="card">
           <h3>Key Management</h3>
-          <p>Are cryptographic keys generated, stored, rotated and retired with discipline? Typical metrics: rotation age, KMS policy coverage, key access logging.</p>
+          <p>Are cryptographic keys generated, stored, rotated and retired with discipline? Typical metrics: rotation age, KMS policy coverage, key access logging, post-quantum readiness.</p>
         </div>
       </div>
       <p>
@@ -372,7 +372,6 @@
       </p>
       <h3>Research directions (not yet implemented)</h3>
       <ul>
-        <li><strong>Post-quantum readiness</strong>: Key Management metrics for "harvest now, decrypt later" exposure, such as an inventory of quantum-vulnerable algorithms.</li>
         <li><strong>AI-assisted forecasting</strong> and <strong>MITRE D3FEND</strong> mapping.</li>
       </ul>
       <p>
@@ -510,6 +509,24 @@ metrics_passed = 3, metrics_failed = 1  &rarr;  state: Review</code></pre>
       <p>
         Read together, the numbers say more than the score alone: the posture is solid overall, but file integrity monitoring is below
         its threshold and is backed by a single piece of evidence, so it is both the weakest control and the least certain one.
+      </p>
+      <h3>Post-quantum readiness (Key Management)</h3>
+      <p>
+        <code>iack-pqc</code> turns a cryptographic inventory into three Key Management metrics:
+      </p>
+      <pre><code>KM-PQC-01  Inventory coverage          systems inventoried &divide; total systems
+KM-PQC-02  Harvest-now-decrypt-later   1 &minus; exposed &divide; public-key assets protecting confidentiality
+KM-PQC-03  Migration progress          post-quantum or hybrid &divide; public-key assets
+
+Exposed (Mosca's inequality):  quantum-vulnerable  and  shelf life + migration time &gt; years to CRQC</code></pre>
+      <ul>
+        <li>Algorithms are classified following NIST FIPS 203, 204 and 205 (ML-KEM, ML-DSA, SLH-DSA), SP 800-208 and NIST IR 8547. RSA, DH, ECDH, DSA, ECDSA and EdDSA are quantum-vulnerable. Hybrid schemes count as migrated. Symmetric algorithms such as AES are not counted as vulnerable.</li>
+        <li>Signatures cannot be harvested and decrypted later, so they count toward migration progress only.</li>
+        <li>The years until a cryptographically relevant quantum computer (CRQC) is an assumption the assessor must state with its source. IACK does not predict it.</li>
+        <li>Unrecognised algorithms are rejected, not guessed.</li>
+      </ul>
+      <p>
+        The metrics are only as accurate as the inventory. IACK does not discover cryptography, test implementations or verify the evidence cited for each asset.
       </p>
     </section>
 
